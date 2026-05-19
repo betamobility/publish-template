@@ -1,0 +1,50 @@
+---
+interface Props {
+  section: string;
+  changelogEntries: Array<{
+    date: string;
+    summary: string;
+    sections_affected: string[];
+  }>;
+}
+
+const { section, changelogEntries } = Astro.props;
+
+const lastUpdate = changelogEntries
+  .filter(e => e.sections_affected.includes(section))
+  .sort((a, b) => b.date.localeCompare(a.date))[0];
+
+if (!lastUpdate) return null;
+
+const formatted = new Date(lastUpdate.date + 'T00:00:00').toLocaleDateString('no-NO', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+---
+
+{lastUpdate && (
+  <a href={`/changelog#changelog-${lastUpdate.date}`} class="section-badge">
+    Oppdatert {formatted}
+  </a>
+)}
+
+<style>
+  .section-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-on-surface-subtle);
+    text-decoration: none;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    margin-left: 0.75rem;
+    vertical-align: middle;
+    transition: border-color 0.2s;
+  }
+
+  .section-badge:hover {
+    border-color: var(--color-on-surface-muted);
+  }
+</style>

@@ -1,0 +1,264 @@
+---
+import { getCollection } from 'astro:content';
+import { loadManifest } from '../lib/manifest';
+import LanguageToggle from './LanguageToggle.astro';
+
+const lang = Astro.cookies.get('publish_lang')?.value || 'sv';
+const manifest = loadManifest(undefined, lang);
+const allSections = await getCollection('sections');
+
+const sections = lang === 'no'
+  ? allSections.filter(e => !e.id.startsWith('sv/'))
+  : allSections.filter(e => e.id.startsWith('sv/'));
+
+const sorted = sections.sort((a, b) => {
+  const orderA = a.data.order ?? Infinity;
+  const orderB = b.data.order ?? Infinity;
+  if (orderA !== orderB) return orderA - orderB;
+  return a.id.localeCompare(b.id);
+});
+
+const currentPath = Astro.url.pathname;
+---
+
+<nav class="nav" id="nav">
+  <div class="nav-header">
+    <a href="/" class="nav-title">{manifest.title}</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Lukk navigasjon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+    </button>
+  </div>
+
+  <ul class="nav-links">
+    {sorted.map((section) => {
+      const displayId = section.id.startsWith('sv/') ? section.id.slice(3) : section.id;
+      const href = `/${displayId}`;
+      const isActive = currentPath === href || currentPath === `${href}/`;
+      const manifestEntry = manifest.sections?.find(s => s.path === displayId);
+      return (
+        <li>
+          <a href={href} class:list={[{ active: isActive }]}>
+            {manifestEntry?.title || section.data.title || displayId}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+
+  <div class="nav-footer">
+    <LanguageToggle />
+    <a href="/changelog" class:list={[{ active: currentPath === '/changelog' }]}>{lang === 'sv' ? 'Ändringslogg' : 'Endringslogg'}</a>
+    <div class="nav-export">
+      <button class="export-btn" id="exportPdf" data-format="pdf">Last ned PDF</button>
+      <button class="export-btn" id="exportDocx" data-format="docx">Last ned DOCX</button>
+    </div>
+  </div>
+</nav>
+
+<button class="nav-open-btn" id="navOpenBtn" aria-label="Åpne navigasjon">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M3 12h18M3 6h18M3 18h18" />
+  </svg>
+</button>
+
+<style>
+  .nav {
+    background-color: var(--color-surface-alt);
+    padding: 1.5rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transition: width 0.25s ease, opacity 0.2s ease;
+  }
+
+  .nav-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .nav-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    border-bottom: none;
+    flex: 1;
+  }
+
+  .nav-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-on-surface-subtle);
+    padding: 0.25rem;
+    margin-left: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .nav-toggle:hover {
+    color: var(--color-on-surface);
+  }
+
+  .nav-links {
+    list-style: none;
+    flex: 1;
+  }
+
+  .nav-links li {
+    margin-bottom: 0.5rem;
+  }
+
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--color-on-surface-muted);
+    border-bottom: none;
+    transition: color 0.15s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--color-on-surface);
+  }
+
+  .nav-links a.active {
+    color: var(--color-on-surface);
+    font-weight: 500;
+  }
+
+  .nav-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .nav-footer a {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-on-surface-subtle);
+    border-bottom: none;
+  }
+
+  .nav-footer a.active {
+    color: var(--color-on-surface);
+    font-weight: 500;
+  }
+
+  .nav-export {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .export-btn {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-on-surface-subtle);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .export-btn:hover {
+    color: var(--color-on-surface);
+    border-color: var(--color-on-surface-muted);
+  }
+
+  .export-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  .nav-open-btn {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 100;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 0.5rem;
+    cursor: pointer;
+    color: var(--color-on-surface-muted);
+  }
+
+  .nav-open-btn:hover {
+    color: var(--color-on-surface);
+  }
+
+  :global(.nav-collapsed) .nav {
+    display: none;
+  }
+
+  :global(.nav-collapsed) .nav-open-btn {
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .nav {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      width: 100%;
+      height: 100vh;
+      padding: 1.5rem;
+      display: none;
+    }
+
+    :global(.layout:not(.nav-collapsed)) .nav {
+      display: flex;
+    }
+
+    .nav-open-btn {
+      display: block;
+    }
+
+    :global(.layout:not(.nav-collapsed)) .nav-open-btn {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('navToggle');
+  const openBtn = document.getElementById('navOpenBtn');
+  const layout = document.querySelector('.layout');
+
+  toggle?.addEventListener('click', () => {
+    layout?.classList.add('nav-collapsed');
+  });
+
+  openBtn?.addEventListener('click', () => {
+    layout?.classList.remove('nav-collapsed');
+  });
+
+  document.querySelectorAll('.nav-links a, .nav-footer a').forEach(link => {
+    link.addEventListener('click', () => {
+      layout?.classList.add('nav-collapsed');
+    });
+  });
+
+  document.querySelectorAll('.export-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const button = e.currentTarget as HTMLButtonElement;
+      const format = button.dataset.format;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Genererer...';
+
+      window.location.href = `/api/export/${format}`;
+      setTimeout(() => {
+        button.disabled = false;
+        button.textContent = originalText;
+      }, 3000);
+    });
+  });
+</script>

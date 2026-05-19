@@ -1,0 +1,60 @@
+---
+import Document from '../layouts/Document.astro';
+import ChangelogEntry from '../components/ChangelogEntry.astro';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const changelogPath = join(process.cwd(), 'src', 'content', 'changelog.json');
+let entries: Array<{
+  date: string;
+  summary: string;
+  sections_affected: string[];
+  commit_hash: string;
+}> = [];
+
+if (existsSync(changelogPath)) {
+  entries = JSON.parse(readFileSync(changelogPath, 'utf-8'));
+}
+
+entries.sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<Document title="Endringslogg">
+  <div class="content">
+    <h1>Endringslogg</h1>
+    <p class="changelog-intro">Oversikt over endringer i dokumentet.</p>
+
+    {entries.length === 0 && (
+      <p class="empty-state">Ingen endringer registrert.</p>
+    )}
+
+    <div class="changelog-list">
+      {entries.map(entry => (
+        <ChangelogEntry
+          date={entry.date}
+          summary={entry.summary}
+          sections={entry.sections_affected}
+        />
+      ))}
+    </div>
+  </div>
+</Document>
+
+<style>
+  .changelog-intro {
+    color: var(--color-on-surface-muted);
+    margin-bottom: 2.5rem;
+  }
+
+  .empty-state {
+    color: var(--color-on-surface-subtle);
+    font-style: italic;
+    padding: 2rem 0;
+  }
+
+  .changelog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+</style>

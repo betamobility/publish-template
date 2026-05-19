@@ -1,0 +1,59 @@
+---
+const currentLang = Astro.cookies.get('publish_lang')?.value || 'sv';
+---
+
+<div class="lang-toggle">
+  <button
+    class:list={['lang-btn', { active: currentLang === 'no' }]}
+    data-lang="no"
+  >NO</button>
+  <button
+    class:list={['lang-btn', { active: currentLang === 'sv' }]}
+    data-lang="sv"
+  >SV</button>
+</div>
+
+<style>
+  .lang-toggle {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: none;
+    color: var(--color-on-surface-subtle);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .lang-btn:not(:last-child) {
+    border-right: 1px solid var(--color-border);
+  }
+
+  .lang-btn:hover {
+    color: var(--color-on-surface);
+  }
+
+  .lang-btn.active {
+    color: var(--color-on-surface);
+    background-color: var(--color-surface);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const lang = (btn as HTMLButtonElement).dataset.lang;
+      document.cookie = `publish_lang=${lang};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`;
+      window.location.reload();
+    });
+  });
+</script>

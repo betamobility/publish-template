@@ -1,0 +1,190 @@
+---
+import { sign, COOKIE_NAME } from '../middleware';
+
+const PROJECT_PASSWORD = import.meta.env.PROJECT_PASSWORD || 'demo';
+const ADMIN_PASSWORD = import.meta.env.ADMIN_PASSWORD || '';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const password = form.get('password')?.toString() || '';
+  const name = form.get('name')?.toString().trim() || '';
+
+  if (!name) {
+    error = 'Vennligst oppgi navnet ditt';
+  } else if (ADMIN_PASSWORD && password === ADMIN_PASSWORD) {
+    const token = sign({ name, role: 'partner' });
+    Astro.cookies.set(COOKIE_NAME, token, {
+      path: '/',
+      httpOnly: true,
+      secure: import.meta.env.PROD,
+      sameSite: 'strict',
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    return Astro.redirect('/');
+  } else if (password === PROJECT_PASSWORD) {
+    const token = sign({ name, role: 'client' });
+    Astro.cookies.set(COOKIE_NAME, token, {
+      path: '/',
+      httpOnly: true,
+      secure: import.meta.env.PROD,
+      sameSite: 'strict',
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    return Astro.redirect('/');
+  } else {
+    error = 'Feil passord';
+  }
+}
+---
+
+<html lang="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logg inn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-surface: #F5F3EF;
+      --color-surface-emphasis: #1A1A1A;
+      --color-on-surface: #1A1A1A;
+      --color-on-surface-muted: #666666;
+      --color-on-emphasis: #ffffff;
+      --color-border: rgba(26, 26, 26, 0.15);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Inter', -apple-system, sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--color-surface);
+      color: var(--color-on-surface);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 400px;
+      padding: 2rem;
+    }
+
+    .login-container h1 {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-container p {
+      color: var(--color-on-surface-muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+    }
+
+    input {
+      width: 100%;
+      height: 2.75rem;
+      padding: 0 1rem;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--color-on-surface);
+    }
+
+    button {
+      width: 100%;
+      height: 2.75rem;
+      margin-top: 0.5rem;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      background: var(--color-surface-emphasis);
+      color: var(--color-on-emphasis);
+      border: none;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+
+    .meta {
+      margin-top: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-on-surface-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>Velkommen</h1>
+    <p>Oppgi passord og navn for å få tilgang til dokumentet.</p>
+
+    {error && <div class="error">{error}</div>}
+
+    <form method="POST">
+      <div class="field">
+        <label for="name">Navn</label>
+        <input type="text" id="name" name="name" required autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="password">Passord</label>
+        <input type="password" id="password" name="password" required />
+      </div>
+      <button type="submit">Logg inn</button>
+    </form>
+
+    <div class="meta">Beta Mobility</div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById('name');
+    const stored = localStorage.getItem('publish_name');
+    if (stored && nameInput) {
+      nameInput.value = stored;
+    }
+    document.querySelector('form')?.addEventListener('submit', () => {
+      const name = nameInput?.value;
+      if (name) localStorage.setItem('publish_name', name);
+    });
+  </script>
+</body>
+</html>

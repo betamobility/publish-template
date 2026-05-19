@@ -1,0 +1,91 @@
+title: "Kunnskapsunderlag: Delt mikromobilitet i Malmö"
+subtitle: "Regulering, styringsformer og omverdensanalyse"
+language: sv
+
+sections:
+  - path: 01-sammendrag
+    title: Sammendrag
+  - path: 00-innledning
+    title: Innledning
+  - path: 00-turoekonomi
+    title: Turøkonomi
+  - path: 00-strategiske-maal
+    title: Strategiske mål
+  - path: 03-praktiske-forutsetninger
+    title: Praktiske forutsetninger
+  - path: 02-regulatoriske-rammer
+    title: Regulatoriske rammer
+  - path: 00-friksjonspunkter
+    title: Friksjonspunkter
+  - path: 00-prinsipielle-valg
+    title: Prinsipielle valg
+  - path: 00-styringsformer
+    title: Styringsformer
+  - path: 00-kontraktuelle-virkemidler
+    title: Kontraktuelle virkemidler
+  - path: 04-parkering
+    title: Parkering
+  - path: 05-avgifter
+    title: Avgifter
+  - path: 06-sesong
+    title: Sesong
+  - path: 07-datakrav
+    title: Datakrav
+  - path: 00-nordisk-sammenligning
+    title: Nordisk sammenligning
+  - path: 08-okonomiske-verktoy
+    title: Økonomiske verktøy
+  - path: 09-kjoretoytyper
+    title: Kjøretøytyper
+  - path: 10-infrastrukturkostnader
+    title: Infrastrukturkostnader
+  - path: cases/01-madrid-bicimad
+    title: "Case: Madrid BiciMAD"
+  - path: cases/02-paris-velib
+    title: "Case: Paris Vélib"
+  - path: cases/03-paris-bredere
+    title: "Case: Paris (bredere)"
+  - path: cases/04-london
+    title: "Case: London"
+  - path: cases/05-stockholm
+    title: "Case: Stockholm"
+  - path: cases/06-antwerpen
+    title: "Case: Antwerpen"
+  - path: cases/07-norge-pta
+    title: "Case: Norge PTA"
+  - path: cases/08-stavanger-bysykkelen
+    title: "Case: Stavanger"
+  - path: cases/09-bergen
+    title: "Case: Bergen"
+  - path: cases/10-helsingfors-finland
+    title: "Case: Helsingfors"
+  - path: cases/11-oslo
+    title: "Case: Oslo"
+  - path: cases/12-goteborg
+    title: "Case: Göteborg"
+  - path: cases/13-kobenhavn
+    title: "Case: København"
+  - path: cases/14-brussel
+    title: "Case: Brussel"
+  - path: cases/15-lisboa
+    title: "Case: Lisboa"
+  - path: cases/16-milano
+    title: "Case: Milano"
+  - path: cases/17-lyon
+    title: "Case: Lyon"
+  - path: cases/18-tyskland
+    title: "Case: Tyskland"
+  - path: anbefaling/sammenstilling-alternativer
+    title: Sammenstilling av alternativer
+  - path: anbefaling/konsekvenser-drift-styring
+    title: Konsekvenser for drift og styring
+  - path: anbefaling/forslag-retning
+    title: Forslag til retning
+  - path: anbefaling/politiske-sporsmal
+    title: Politiske spørsmål
+  - path: anbefaling/juridiske-sporsmal
+    title: Juridiske spørsmål
+  - path: anbefaling/anskaffelse-sporsmal
+    title: Anskaffelsesfaglige spørsmål
+  - path: anbefaling/handlingsplan-2031
+    title: Handlingsplan 2026-2031

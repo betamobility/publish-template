@@ -1,0 +1,69 @@
+---
+interface Props {
+  date: string;
+  summary: string;
+  sections: string[];
+}
+
+const { date, summary, sections } = Astro.props;
+
+const formatted = new Date(date + 'T00:00:00').toLocaleDateString('no-NO', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<article class="changelog-entry" id={`changelog-${date}`}>
+  <time class="entry-date">{formatted}</time>
+  <p class="entry-summary">{summary}</p>
+  {sections.length > 0 && (
+    <div class="entry-sections">
+      {sections.map(section => (
+        <a href={`/${section}`} class="section-tag">{section}</a>
+      ))}
+    </div>
+  )}
+</article>
+
+<style>
+  .changelog-entry {
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .entry-date {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-on-surface-subtle);
+    letter-spacing: 0.03em;
+  }
+
+  .entry-summary {
+    margin-top: 0.5rem;
+    line-height: 1.6;
+  }
+
+  .entry-sections {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--color-surface-alt);
+    border-radius: 9999px;
+    color: var(--color-on-surface-muted);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .section-tag:hover {
+    background: var(--color-border);
+  }
+</style>

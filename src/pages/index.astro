@@ -1,0 +1,72 @@
+---
+import Document from '../layouts/Document.astro';
+import { getCollection } from 'astro:content';
+import { loadManifest } from '../lib/manifest';
+
+const lang = Astro.cookies.get('publish_lang')?.value || 'sv';
+const manifest = loadManifest(undefined, lang);
+const allSections = await getCollection('sections');
+
+const sections = lang === 'no'
+  ? allSections.filter(e => !e.id.startsWith('sv/'))
+  : allSections.filter(e => e.id.startsWith('sv/'));
+
+interface TocEntry {
+  id: string;
+  title: string;
+}
+
+const tocEntries: TocEntry[] = manifest.sections
+  ? manifest.sections.map(s => {
+      const lookupId = lang === 'sv' ? `sv/${s.path}` : s.path;
+      const entry = sections.find(e => e.id === lookupId || e.id === s.path);
+      return { id: s.path, title: s.title || entry?.data.title || s.path };
+    })
+  : sections
+      .sort((a, b) => {
+        const orderA = a.data.order ?? Infinity;
+        const orderB = b.data.order ?? Infinity;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.id.localeCompare(b.id);
+      })
+      .map(e => {
+        const displayId = e.id.startsWith('sv/') ? e.id.slice(3) : e.id;
+        return { id: displayId, title: e.data.title || displayId };
+      });
+---
+
+<Document title={manifest.title}>
+  <section class="cover">
+    <h1>{manifest.title}</h1>
+    {manifest.subtitle && <p class="subtitle">{manifest.subtitle}</p>}
+    <p class="meta">Beta Mobility</p>
+  </section>
+
+  <div class="content">
+    <h2>{lang === 'sv' ? 'Innehåll' : 'Innhold'}</h2>
+    <ol class="toc">
+      {tocEntries.map((entry) => (
+        <li>
+          <a href={`/${entry.id}`}>
+            {entry.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Document>
+
+<style>
+  .toc {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+
+  .toc li {
+    margin-bottom: 0.75rem;
+  }
+
+  .toc a {
+    font-size: 1.125rem;
+  }
+</style>

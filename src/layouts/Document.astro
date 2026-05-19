@@ -1,0 +1,78 @@
+---
+import Navigation from '../components/Navigation.astro';
+import CommentSidebar from '../components/CommentSidebar.tsx';
+import '../styles/brand.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const projectId = import.meta.env.SUPABASE_PROJECT_ID || 'default';
+const lang = Astro.cookies.get('publish_lang')?.value || 'sv';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="layout nav-collapsed">
+      <aside class="sidebar-left">
+        <Navigation />
+      </aside>
+      <main class="main">
+        <slot />
+      </main>
+      <div class="sidebar-right">
+        <CommentSidebar client:load projectId={projectId} />
+      </div>
+    </div>
+  </body>
+</html>
+
+<style>
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar-left {
+    width: 260px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  :global(.nav-collapsed) .sidebar-left {
+    width: 0;
+    overflow: hidden;
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sidebar-right {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .layout {
+      flex-direction: column;
+    }
+
+    .sidebar-left {
+      width: 0;
+      height: 0;
+      position: static;
+      overflow: visible;
+    }
+  }
+</style>
